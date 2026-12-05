@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1b211e;--soft:#7a837e;--line:#ececec;--tint:#f1f8f3;--green:#2f9e5b;
+--hi:#e5484d;--md:#e8950c;--lo:#3b82f6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(5vw,18px)}
+h1,h2,.num{font-family:Lexend,system-ui,sans-serif;font-weight:500;margin:0;line-height:1.1}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.muted{color:var(--soft)}
+.link{color:var(--green);font-weight:500;min-height:36px}
+.btn{background:var(--green);color:#fff;font-weight:600;border-radius:10px;padding:0 18px;height:42px;white-space:nowrap}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* header */
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding-block:40px 22px;border-bottom:1px solid var(--line)}
+h1{font-size:30px}
+#today{margin-top:6px}
+.clock{font-family:Lexend,sans-serif;font-size:clamp(38px,6vw,52px);font-weight:400;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap;text-align:right}
+.clock .s{color:var(--green)}.clock .ap{font-size:.36em;color:var(--soft);margin-left:4px}
+#fmt{font-size:12px;color:var(--soft);margin-top:6px;display:block;margin-left:auto;padding:4px 0}
+@media(max-width:560px){.clock{text-align:left}#fmt{margin-left:0}}
+
+/* semesters */
+.sem{display:flex;flex-wrap:wrap;gap:10px 40px;align-items:baseline;padding-block:18px;border-bottom:1px solid var(--line)}
+.sem div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sem b{font-family:Lexend,sans-serif;font-weight:500;color:var(--green);font-size:20px}
+.sem .link{margin-left:auto}
+.semform{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding-block:16px;border-bottom:1px solid var(--line)}
+
+/* fields */
+.f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--soft);font-weight:500}
+input[type=text],input[type=date]{height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;font-size:16px;width:100%}
+input:focus{border-color:var(--green);outline:none}
+
+/* add form */
+.add{padding-block:24px;border-bottom:1px solid var(--line)}
+.addrow{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.opts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:14px}
+.seg{display:inline-flex;gap:2px;border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{height:34px;padding:0 12px;border-radius:7px;color:var(--soft);font-weight:500;display:inline-flex;align-items:center;gap:7px}
+.seg button[aria-pressed=true]{background:var(--tint);color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.high{--c:var(--hi)}.med{--c:var(--md)}.low{--c:var(--lo)}
+.dot{background:var(--c)}
+.opts .end{margin-left:auto;display:flex;gap:8px}
+.err{color:var(--hi);font-size:13px;margin-top:8px;min-height:1px}
+@media(max-width:700px){.addrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.addrow .t{grid-column:1/-1}.opts .end{margin-left:0;width:100%}.opts .end .btn{flex:1}}
+
+/* lists */
+.lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;padding-block:28px 40px}
+.col h2{font-size:20px;display:flex;gap:10px;align-items:baseline;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.col h2 small{font:500 13px Inter,sans-serif;color:var(--soft)}
+ul{list-style:none;margin:0;padding:0}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.chk{width:22px;height:22px;border-radius:50%;border:1.5px solid #cfd5d1;display:grid;place-items:center}
+.chk svg{width:13px;height:13px;opacity:0}
+.done .chk{background:var(--green);border-color:var(--green)}.done .chk svg{opacity:1}
+.done .nm{text-decoration:line-through;color:var(--soft)}
+.nm{font-weight:500;overflow-wrap:anywhere;display:flex;align-items:center;gap:8px}
+.meta{font-size:13px;color:var(--soft);margin-top:2px;padding-left:17px}
+.meta .p{color:var(--c);font-weight:600}
+.right{display:flex;align-items:center;gap:6px}
+.left{text-align:right;min-width:62px}
+.left .num{font-size:20px;display:block}
+.left span{font-size:11px;color:var(--soft);white-space:nowrap}
+.late .num,.late span{color:var(--hi)}.soon .num{color:var(--md)}
+.acts{display:flex;opacity:0;transition:opacity .15s}
+.item:hover .acts,.item:focus-within .acts{opacity:1}
+@media(hover:none){.acts{opacity:1}}
+.ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--soft)}
+.ic:hover{background:var(--tint);color:var(--ink)}
+.ic svg{width:16px;height:16px}
+.empty{padding:22px 0;color:var(--soft)}
+details summary{cursor:pointer;color:var(--soft);font-size:13px;font-weight:500;padding:12px 0;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details .item{opacity:.75}
+@media(max-width:780px){.lists{grid-template-columns:minmax(0,1fr);gap:32px}}
+
+/* footer, settings, setup */
+footer{border-top:1px solid var(--line);padding-block:16px 40px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px;color:var(--soft)}
+footer .link{margin-left:auto;font-size:13px}
+.st{display:inline-flex;align-items:center;gap:7px}
+.st i{width:7px;height:7px;border-radius:50%;background:#c3cac6}.st.ok i{background:var(--green)}.st.warn i{background:var(--md)}
+.panel{border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:40px}
+.panel h2{font-size:17px;margin-bottom:6px}
+.code{font-family:Lexend,sans-serif;font-size:22px;letter-spacing:1px;margin:10px 0;user-select:all}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row input{max-width:260px}
+.setup{position:fixed;inset:0;background:rgba(255,255,255,.96);display:grid;place-items:center;padding:20px;z-index:9}
+.setup .panel{max-width:440px;width:100%;background:#fff;box-shadow:0 20px 60px -30px rgba(0,0,0,.35);margin:0}
+.setup p{margin:6px 0 14px;color:var(--soft)}
+.or{margin:18px 0 8px;font-size:12px;color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:var(--ink);color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;transition:transform .2s,visibility .2s;visibility:hidden;z-index:10;font-size:14px;max-width:calc(100vw - 24px)}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.toast button{color:#7ee0a5;font-weight:600;padding:8px 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div><h1>Homework</h1><div id="today" class="muted">&nbsp;</div></div>
+  <div><div class="clock" id="time">--:--<span class="s">:--</span></div><button id="fmt" type="button">24-hour</button></div>
+</header>
+
+<section class="sem" aria-label="Semesters">
+  <div><span class="muted">Semester 1 ends</span><span id="s1d">—</span><b id="s1n"></b></div>
+  <div><span class="muted">Semester 2 ends</span><span id="s2d">—</span><b id="s2n"></b></div>
+  <button class="link" type="button" id="semopen">Edit</button>
+</section>
+<form class="semform" id="semform" hidden>
+  <label class="f">Semester 1 last day<input type="date" id="s1in"></label>
+  <label class="f">Semester 2 last day<input type="date" id="s2in"></label>
+  <button class="btn" type="submit">Save</button>
+  <button class="btn ghost" type="button" id="semcancel">Cancel</button>
+</form>
+
+<form class="add" id="form" novalidate>
+  <div class="addrow">
+    <label class="f t">Homework or test<input type="text" id="title" maxlength="140" placeholder="e.g. Math worksheet p. 42" autocomplete="off"></label>
+    <label class="f">Subject<input type="text" id="subject" maxlength="40" placeholder="Optional" autocomplete="off" list="subjects"></label>
+    <label class="f">Due date<input type="date" id="due"></label>
+  </div>
+  <datalist id="subjects"></datalist>
+  <div class="opts">
+    <div class="seg" id="kind" role="group" aria-label="Type">
+      <button type="button" data-k="hw" aria-pressed="true">Homework</button>
+      <button type="button" data-k="test" aria-pressed="false">Test</button>
+    </div>
+    <div class="seg" id="pri" role="group" aria-label="Priority">
+      <button type="button" data-p="high" aria-pressed="false" class="high"><span class="dot"></span>Important</button>
+      <button type="button" data-p="med" aria-pressed="true" class="med"><span class="dot"></span>Medium</button>
+      <button type="button" data-p="low" aria-pressed="false" class="low"><span class="dot"></span>Low</button>
+    </div>
+    <div class="end"><button class="btn ghost" type="button" id="cancel" hidden>Cancel</button><button class="btn" type="submit" id="submit">Add</button></div>
+  </div>
+  <div class="err" id="err" role="alert"></div>
+</form>
+
+<main class="lists">
+  <section class="col"><h2>Homework <small id="hwc"></small></h2><ul id="hwl"></ul><details id="hwd" hidden><summary></summary><ul></ul><button class="link" type="button" data-clear="hw">Clear finished</button></details></section>
+  <section class="col"><h2>Tests <small id="tsc"></small></h2><ul id="tsl"></ul><details id="tsd" hidden><summary></summary><ul></ul><button class="link" type="button" data-clear="test">Clear finished</button></details></section>
+</main>
+
+<footer>
+  <span class="st" id="st"><i></i><span>Starting…</span></span>
+  <button class="link" type="button" id="setbtn">Sync settings</button>
+</footer>
+
+<section class="panel" id="settings" hidden>
+  <h2>Sync</h2>
+  <div id="setOn" hidden>
+    <div class="muted">Your sync code. Enter it on any other computer, phone or browser to see the same list.</div>
+    <div class="code" id="codeShow"></div>
+    <div class="row"><button class="btn ghost" type="button" id="copy">Copy code</button><button class="btn ghost" type="button" id="leave">Use a different code</button></div>
+  </div>
+  <div id="setOff" hidden></div>
+</section>
+
+</div>
+
+<div class="setup" id="setup" hidden>
+  <div class="panel">
+    <h2>Sync your homework</h2>
+    <p>Start a new list, or type the sync code from another device to see the same list here.</p>
+    <button class="btn" type="button" id="create" style="width:100%">Start a new list</button>
+    <div class="or">Already have a code?</div>
+    <form class="row" id="join"><input type="text" id="joinIn" placeholder="xxxx-xxxx-xxxx-xxxx" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost" type="submit">Join</button></form>
+    <div class="err" id="joinErr"></div>
+    <div class="or"><button class="link" type="button" id="skip">Skip, only use this computer</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button type="button" id="undo">Undo</button></div>
+
+<script type="module">
+/* ====== PASTE YOUR FIREBASE CONFIG HERE (see setup steps) ====== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDYsSiPmedJD69cJCe1wWZFveFz6foCYZQ",
+  authDomain: "homework-tracker-2787.firebaseapp.com",
+  projectId: "homework-tracker-2787",
+  storageBucket: "homework-tracker-2787.firebasestorage.app",
+  messagingSenderId: "809684357383",
+  appId: "1:809684357383:web:eaf43f0236b5ccbe9ef5a2"
+};
+/* =============================================================== */
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const daysUntil=s=>{const d=parse(s);if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)};
+const nice=s=>{const d=parse(s);return d?d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:d.getFullYear()!==new Date().getFullYear()?'numeric':undefined}):''};
+const PRI={high:'Important',med:'Medium',low:'Low'},RANK={high:0,med:1,low:2};
+const CODE_RE=/^[a-z0-9]{4}(-[a-z0-9]{4}){3}$/;
+const ALPHA='abcdefghjkmnpqrstuvwxyz23456789';
+const newCode=()=>{const r=crypto.getRandomValues(new Uint32Array(16));let s='';r.forEach((n,i)=>{s+=ALPHA[n%ALPHA.length];if(i%4===3&&i<15)s+='-'});return s};
+const normCode=v=>{const c=v.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16);return c.match(/.{1,4}/g)?.join('-')||''};
+const clean=(id,d)=>({id,kind:d.kind==='test'?'test':'hw',title:String(d.title||'').slice(0,140),subject:String(d.subject||'').slice(0,40),due:/^\d{4}-\d{2}-\d{2}$/.test(d.due)?d.due:'',pri:RANK[d.pri]!=null?d.pri:'med',done:!!d.done,created:+d.created||0});
+
+let items=[],cfg={s1:'',s2:''},h24=LS.get('hw.h24',false),kind='hw',pri='med',editing=null,lastDay='';
+
+/* ---------- clock ---------- */
+const tick=()=>{
+  const n=new Date();let h=n.getHours();const m=String(n.getMinutes()).padStart(2,'0'),s=String(n.getSeconds()).padStart(2,'0');
+  let ap='';if(!h24){ap=h>=12?'PM':'AM';h=h%12||12}
+  $('time').innerHTML=`${h24?String(h).padStart(2,'0'):h}:${m}<span class="s">:${s}</span>${ap?`<span class="ap">${ap}</span>`:''}`;
+  const d=ymd(n);if(d!==lastDay){lastDay=d;render()}
+  setTimeout(tick,1000-n.getMilliseconds()+5);
+};
+const setFmt=()=>{$('fmt').textContent=h24?'12-hour':'24-hour'};
+$('fmt').onclick=()=>{h24=!h24;LS.set('hw.h24',h24);setFmt()};
+
+/* ---------- storage ---------- */
+const setSt=(cls,txt)=>{$('st').className='st '+cls;$('st').lastElementChild.textContent=txt};
+const fb={ready:false,api:null,db:null,code:null,unsubs:[]};
+const configured=FIREBASE_CONFIG.apiKey&&!FIREBASE_CONFIG.apiKey.startsWith('PASTE');
+
+const local={
+  load(){items=LS.get('hw.items',[]).map(x=>clean(x.id,x));cfg=LS.get('hw.cfg',{s1:'',s2:''});render()},
+  saveAll(){LS.set('hw.items',items);LS.set('hw.cfg',cfg)}
+};
+const store={
+  put(it){if(fb.code){const{doc,setDoc}=fb.api;setDoc(doc(fb.db,'trackers',fb.code,'items',it.id),it).catch(err)}else{const i=items.findIndex(x=>x.id===it.id);i<0?items.push(it):items[i]=it;local.saveAll();render()}},
+  del(id){if(fb.code){const{doc,deleteDoc}=fb.api;deleteDoc(doc(fb.db,'trackers',fb.code,'items',id)).catch(err)}else{items=items.filter(x=>x.id!==id);local.saveAll();render()}},
+  putCfg(c){if(fb.code){const{doc,setDoc}=fb.api;setDoc(doc(fb.db,'trackers',fb.code),c,{merge:true}).catch(err)}else{cfg=c;local.saveAll();render()}}
+};
+const err=e=>{console.error(e);setSt('warn',e?.code==='permission-denied'?'Sync blocked — check the database rules':'Couldn’t save — check your internet')};
+
+const connect=code=>{
+  fb.unsubs.forEach(u=>u());fb.unsubs=[];fb.code=code;LS.set('hw.code',code);
+  const{collection,doc,onSnapshot}=fb.api;
+  setSt('','Syncing…');
+  fb.unsubs.push(onSnapshot(collection(fb.db,'trackers',code,'items'),{includeMetadataChanges:true},snap=>{
+    items=snap.docs.map(d=>clean(d.id,d.data()));
+    snap.metadata.fromCache?setSt('warn','Offline — changes will sync when you reconnect'):setSt('ok','Synced');
+    render();
+  },err));
+  fb.unsubs.push(onSnapshot(doc(fb.db,'trackers',code),s=>{const d=s.data()||{};cfg={s1:/^\d{4}-\d{2}-\d{2}$/.test(d.s1)?d.s1:'',s2:/^\d{4}-\d{2}-\d{2}$/.test(d.s2)?d.s2:''};render()},err));
+  showSettings();
+};
+const goLocal=msg=>{fb.unsubs.forEach(u=>u());fb.unsubs=[];fb.code=null;local.load();setSt('warn',msg);showSettings()};
+
+async function initFirebase(){
+  if(!configured){goLocal('Saved on this computer only — sync isn’t set up yet');return}
+  try{
+    const V='https://www.gstatic.com/firebasejs/10.12.2/';
+    const[a,f]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-firestore.js')]);
+    const app=a.initializeApp(FIREBASE_CONFIG);
+    try{fb.db=f.initializeFirestore(app,{localCache:f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()})})}catch(e){fb.db=f.getFirestore(app)}
+    fb.api=f;fb.ready=true;
+  }catch(e){console.error(e);goLocal('Couldn’t load sync — saved on this computer only');return}
+  const code=LS.get('hw.code',null),skipped=LS.get('hw.skip',false);
+  const fromUrl=normCode(new URLSearchParams(location.search).get('code')||'');
+  if(CODE_RE.test(fromUrl)){history.replaceState(null,'',location.pathname);connect(fromUrl)}
+  else if(code&&CODE_RE.test(code))connect(code);
+  else{goLocal('Saved on this computer only');if(!skipped)$('setup').hidden=false}
+}
+
+/* ---------- setup / settings ---------- */
+$('create').onclick=()=>{
+  const code=newCode(),old=LS.get('hw.items',[]),oldCfg=LS.get('hw.cfg',{s1:'',s2:''});
+  connect(code);
+  const{doc,setDoc}=fb.api;
+  setDoc(doc(fb.db,'trackers',code),{s1:oldCfg.s1||'',s2:oldCfg.s2||'',created:Date.now()},{merge:true}).catch(err);
+  old.forEach(x=>store.put(clean(x.id,x)));
+  $('setup').hidden=true;$('settings').hidden=false;$('settings').scrollIntoView({behavior:'smooth'});
+};
+$('joinIn').oninput=e=>{e.target.value=normCode(e.target.value);$('joinErr').textContent=''};
+$('join').onsubmit=e=>{e.preventDefault();const c=normCode($('joinIn').value);if(!CODE_RE.test(c)){$('joinErr').textContent='A code looks like abcd-ef23-ghjk-4567.';return}connect(c);$('setup').hidden=true};
+$('skip').onclick=()=>{LS.set('hw.skip',true);$('setup').hidden=true};
+$('setbtn').onclick=()=>{$('settings').hidden=!$('settings').hidden;if(!$('settings').hidden)$('settings').scrollIntoView({behavior:'smooth'})};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(fb.code);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Select the code above'}setTimeout(()=>$('copy').textContent='Copy code',1800)};
+$('leave').onclick=()=>{LS.del('hw.code');LS.del('hw.skip');goLocal('Saved on this computer only');$('setup').hidden=false};
+function showSettings(){
+  $('setOn').hidden=!fb.code;$('setOff').hidden=!!fb.code;
+  if(fb.code)$('codeShow').textContent=fb.code;
+  else{
+    const o=$('setOff');
+    if(!configured)o.innerHTML='<div class="muted">Sync isn’t set up for this website yet, so your list is only saved in this browser.</div>';
+    else if(!fb.ready)o.innerHTML='<div class="muted">Sync couldn’t load. Your list is saved in this browser for now.</div>';
+    else{o.innerHTML='<div class="muted">Your list is only saved in this browser.</div><div class="row" style="margin-top:12px"><button class="btn" type="button" id="turnOn">Turn on sync</button></div>';$('turnOn').onclick=()=>{$('setup').hidden=false}}
+  }
+}
+
+/* ---------- semesters ---------- */
+const sem=(key,dEl,nEl)=>{
+  const v=cfg[key],n=daysUntil(v);
+  $(dEl).textContent=v?nice(v):'Not set';
+  $(nEl).textContent=!v?'':n>1?`${n} days`:n===1?'1 day':n===0?'Today':'Done';
+};
+$('semopen').onclick=()=>{$('s1in').value=cfg.s1;$('s2in').value=cfg.s2;$('semform').hidden=false;$('s1in').focus()};
+$('semcancel').onclick=()=>{$('semform').hidden=true};
+$('semform').onsubmit=e=>{e.preventDefault();const c={s1:$('s1in').value,s2:$('s2in').value};if(c.s1!==cfg.s1||c.s2!==cfg.s2)store.putCfg(c);$('semform').hidden=true};
+
+/* ---------- add / edit ---------- */
+const press=(g,a,v)=>{for(const b of $(g).querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset[a]===v)};
+$('kind').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;press('kind','k',kind)}};
+$('pri').onclick=e=>{const b=e.target.closest('button');if(b){pri=b.dataset.p;press('pri','p',pri)}};
+const showErr=t=>{$('err').textContent=t};
+const resetForm=()=>{editing=null;$('title').value='';$('subject').value='';$('due').value='';$('submit').textContent='Add';$('cancel').hidden=true;showErr('')};
+$('cancel').onclick=resetForm;
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const title=$('title').value.trim(),due=$('due').value;
+  if(!title){showErr('Type what the homework or test is.');$('title').focus();return}
+  if(!due){showErr('Pick a due date.');$('due').focus();return}
+  const base=editing?items.find(x=>x.id===editing):null;
+  store.put({id:base?base.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),kind,title,subject:$('subject').value.trim(),due,pri,done:base?base.done:false,created:base?base.created:Date.now()});
+  resetForm();$('title').focus();
+};
+const startEdit=it=>{editing=it.id;$('title').value=it.title;$('subject').value=it.subject;$('due').value=it.due;kind=it.kind;pri=it.pri;press('kind','k',kind);press('pri','p',pri);$('submit').textContent='Save';$('cancel').hidden=false;showErr('');$('form').scrollIntoView({behavior:'smooth',block:'center'});$('title').focus({preventScroll:true})};
+
+/* ---------- toast ---------- */
+let undoFn=null,tt;
+const toast=(msg,fn)=>{$('tmsg').textContent=msg;undoFn=fn;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>{$('toast').classList.remove('show');undoFn=null},6000)};
+$('undo').onclick=()=>{const f=undoFn;undoFn=null;$('toast').classList.remove('show');f&&f()};
+
+/* ---------- lists ---------- */
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>';
+const BIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+const left=it=>{
+  if(it.done)return '';
+  const n=daysUntil(it.due);if(n==null)return '';
+  if(n<0)return `<div class="left late"><span class="num">${-n}</span><span>${n===-1?'day late':'days late'}</span></div>`;
+  if(n===0)return `<div class="left soon"><span class="num">Today</span></div>`;
+  return `<div class="left${n===1?' soon':''}"><span class="num">${n}</span><span>${n===1?'day left':'days left'}</span></div>`;
+};
+const li=it=>`<li class="item ${it.pri}${it.done?' done':''}" data-id="${esc(it.id)}">
+  <button class="chk" type="button" data-act="done" aria-label="${it.done?'Mark not done':'Mark done'}: ${esc(it.title)}">${CHECK}</button>
+  <div><div class="nm"><span class="dot"></span>${esc(it.title)}</div><div class="meta"><span class="p">${PRI[it.pri]}</span>${it.subject?` · ${esc(it.subject)}`:''} · ${esc(nice(it.due))}</div></div>
+  <div class="right"><div class="acts"><button class="ic" type="button" data-act="edit" aria-label="Edit">${PEN}</button><button class="ic" type="button" data-act="del" aria-label="Delete">${BIN}</button></div>${left(it)}</div>
+</li>`;
+const sortOpen=(a,b)=>(a.due<b.due?-1:a.due>b.due?1:0)||RANK[a.pri]-RANK[b.pri]||a.created-b.created;
+const fill=(k,ul,cnt,det,word)=>{
+  const mine=items.filter(x=>x.kind===k),open=mine.filter(x=>!x.done).sort(sortOpen),done=mine.filter(x=>x.done).sort((a,b)=>a.due<b.due?1:-1);
+  $(cnt).textContent=open.length?`${open.length} to do`:'';
+  $(ul).innerHTML=open.length?open.map(li).join(''):`<li class="empty">${mine.length?'All done.':`No ${word} yet.`}</li>`;
+  const d=$(det);d.hidden=!done.length;d.querySelector('summary').textContent=`Finished (${done.length})`;d.querySelector('ul').innerHTML=done.map(li).join('');
+};
+function render(){
+  $('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  sem('s1','s1d','s1n');sem('s2','s2d','s2n');
+  fill('hw','hwl','hwc','hwd','homework');fill('test','tsl','tsc','tsd','tests');
+  $('subjects').innerHTML=[...new Set(items.map(x=>x.subject).filter(Boolean))].sort().map(s=>`<option value="${esc(s)}">`).join('');
+}
+document.querySelector('.lists').addEventListener('click',e=>{
+  const c=e.target.closest('[data-clear]');
+  if(c){const gone=items.filter(x=>x.kind===c.dataset.clear&&x.done);gone.forEach(it=>store.del(it.id));toast(`Cleared ${gone.length}`,()=>gone.forEach(it=>store.put(it)));return}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const it=items.find(x=>x.id===b.closest('.item').dataset.id);if(!it)return;
+  if(b.dataset.act==='edit')startEdit(it);
+  if(b.dataset.act==='done')store.put({...it,done:!it.done});
+  if(b.dataset.act==='del'){const copy={...it};if(editing===it.id)resetForm();store.del(it.id);toast(`Deleted “${it.title.slice(0,40)}”`,()=>store.put(copy))}
+});
+
+setFmt();tick();initFirebase();
+</script>
+</body>
+</html>
