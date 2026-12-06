@@ -34,18 +34,16 @@ h1{font-size:30px}
 @media(max-width:560px){.clock{text-align:left}#fmt{margin-left:0}}
 
 /* progress */
-.prog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 32px;padding-top:24px}
+.prog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px;padding-top:24px}
 .mt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--soft)}
 .mt b{font-family:Lexend,sans-serif;font-weight:500;font-size:15px;color:var(--ink);white-space:nowrap}
 .bar{height:6px;border-radius:99px;background:#edf1ee;margin-top:9px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--green);border-radius:inherit;transition:width .5s}
 .sub{font-size:12px;color:var(--soft);margin-top:6px}
-.sub .late{color:var(--hi)}
 .semedit{display:flex;justify-content:flex-end;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .semform{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding-block:16px;border-bottom:1px solid var(--line)}
 .semform .err{width:100%;margin:0}
-@media(max-width:860px){.prog{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:420px){.prog{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.prog{grid-template-columns:minmax(0,1fr)}}
 
 /* fields */
 .f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--soft);font-weight:500}
@@ -132,8 +130,6 @@ footer .link{margin-left:auto;font-size:13px}
 </header>
 
 <section class="prog" aria-label="Progress">
-  <div class="meter" id="mHw"><div class="mt"><span>Homework this week</span><b></b></div><div class="bar" role="progressbar" aria-label="Homework this week" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="sub"></div></div>
-  <div class="meter" id="mTs"><div class="mt"><span>Tests this week</span><b></b></div><div class="bar" role="progressbar" aria-label="Tests this week" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="sub"></div></div>
   <div class="meter" id="mS1"><div class="mt"><span>Semester 1</span><b></b></div><div class="bar" role="progressbar" aria-label="Semester 1" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="sub"></div></div>
   <div class="meter" id="mS2"><div class="mt"><span>Semester 2</span><b></b></div><div class="bar" role="progressbar" aria-label="Semester 2" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="sub"></div></div>
 </section>
@@ -373,18 +369,6 @@ const meter=(id,value,pct,sub)=>{
   m.querySelector('.bar').setAttribute('aria-valuenow',p);
   m.querySelector('.sub').innerHTML=sub;
 };
-const weekMeter=(id,k)=>{
-  const t=new Date();t.setHours(0,0,0,0);
-  const mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));
-  const sun=new Date(mon);sun.setDate(mon.getDate()+6);
-  const a=ymd(mon),z=ymd(sun),mine=items.filter(x=>x.kind===k);
-  const wk=mine.filter(x=>x.due>=a&&x.due<=z),done=wk.filter(x=>x.done).length;
-  const late=mine.filter(x=>!x.done&&daysUntil(x.due)<0).length;
-  const lateTxt=late?` · <span class="late">${late} overdue</span>`:'';
-  if(!wk.length)return meter(id,'—',0,'Nothing due this week'+lateTxt);
-  const left=wk.length-done,avg=Math.round(wk.reduce((n,x)=>n+(x.done?100:x.progress),0)/wk.length);
-  meter(id,`${done} of ${wk.length}`,avg,(left?`${left} left · ${avg}% done`:'All done')+lateTxt);
-};
 const semMeter=(id,stK,endK)=>{
   const st=parse(cfg[stK]),en=parse(cfg[endK]),n=daysUntil(cfg[endK]);
   if(!en)return meter(id,'Not set',0,'Tap “Edit semester dates”');
@@ -456,7 +440,7 @@ const fill=(k,ul,cnt,det,word)=>{
 };
 function render(){
   $('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  weekMeter('mHw','hw');weekMeter('mTs','test');semMeter('mS1','s1start','s1');semMeter('mS2','s2start','s2');
+  semMeter('mS1','s1start','s1');semMeter('mS2','s2start','s2');
   fill('hw','hwl','hwc','hwd','homework');fill('test','tsl','tsc','tsd','tests');
   $('subjects').innerHTML=[...new Set(items.map(x=>x.subject).filter(Boolean))].sort().map(s=>`<option value="${esc(s)}">`).join('');
 }
