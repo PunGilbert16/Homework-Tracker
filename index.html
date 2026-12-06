@@ -79,6 +79,12 @@ ul{list-style:none;margin:0;padding:0}
 .nm{font-weight:500;overflow-wrap:anywhere;display:flex;align-items:center;gap:8px}
 .meta{font-size:13px;color:var(--soft);margin-top:2px;padding-left:17px}
 .meta .p{color:var(--c);font-weight:600}
+.steps{display:flex;align-items:center;gap:4px;margin-top:6px;padding-left:17px}
+.stp{width:30px;height:22px;display:grid;place-items:center}
+.stp::before{content:'';width:100%;height:7px;border-radius:99px;background:#e6ebe8;transition:background .15s}
+.stp:hover::before{background:#c9e6d3}
+.stp.on::before{background:var(--green)}
+.steps span{font-size:12px;color:var(--soft);margin-left:6px;font-variant-numeric:tabular-nums;min-width:3ch}
 .right{display:flex;align-items:center;gap:6px}
 .left{text-align:right;min-width:62px}
 .left .num{font-size:20px;display:block}
@@ -237,7 +243,7 @@ const keyFor=async v=>{
   const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('hw:'+c));
   return 'c-'+[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
 };
-const clean=(id,d)=>({id,kind:d.kind==='test'?'test':'hw',title:String(d.title||'').slice(0,140),subject:String(d.subject||'').slice(0,40),due:/^\d{4}-\d{2}-\d{2}$/.test(d.due)?d.due:'',pri:RANK[d.pri]!=null?d.pri:'med',done:!!d.done,created:+d.created||0});
+const clean=(id,d)=>({id,kind:d.kind==='test'?'test':'hw',title:String(d.title||'').slice(0,140),subject:String(d.subject||'').slice(0,40),due:/^\d{4}-\d{2}-\d{2}$/.test(d.due)?d.due:'',pri:RANK[d.pri]!=null?d.pri:'med',done:!!d.done,progress:Math.max(0,Math.min(100,Math.round(+d.progress||0))),created:+d.created||0});
 
 const DATE=/^\d{4}-\d{2}-\d{2}$/,CFG_KEYS=['s1start','s1','s2start','s2'];
 const normCfg=d=>Object.fromEntries(CFG_KEYS.map(k=>[k,DATE.test(d?.[k])?d[k]:'']));
@@ -376,8 +382,8 @@ const weekMeter=(id,k)=>{
   const late=mine.filter(x=>!x.done&&daysUntil(x.due)<0).length;
   const lateTxt=late?` · <span class="late">${late} overdue</span>`:'';
   if(!wk.length)return meter(id,'—',0,'Nothing due this week'+lateTxt);
-  const left=wk.length-done;
-  meter(id,`${done} of ${wk.length}`,done/wk.length*100,(left?`${left} left`:'All done')+lateTxt);
+  const left=wk.length-done,avg=Math.round(wk.reduce((n,x)=>n+(x.done?100:x.progress),0)/wk.length);
+  meter(id,`${done} of ${wk.length}`,avg,(left?`${left} left · ${avg}% done`:'All done')+lateTxt);
 };
 const semMeter=(id,stK,endK)=>{
   const st=parse(cfg[stK]),en=parse(cfg[endK]),n=daysUntil(cfg[endK]);
@@ -414,7 +420,7 @@ $('form').onsubmit=e=>{
   if(!title){showErr('Type what the homework or test is.');$('title').focus();return}
   if(!due){showErr('Pick a due date.');$('due').focus();return}
   const base=editing?items.find(x=>x.id===editing):null;
-  store.put({id:base?base.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),kind,title,subject:$('subject').value.trim(),due,pri,done:base?base.done:false,created:base?base.created:Date.now()});
+  store.put({id:base?base.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),kind,title,subject:$('subject').value.trim(),due,pri,done:base?base.done:false,progress:base?base.progress:0,created:base?base.created:Date.now()});
   resetForm();$('title').focus();
 };
 const startEdit=it=>{editing=it.id;$('title').value=it.title;$('subject').value=it.subject;$('due').value=it.due;kind=it.kind;pri=it.pri;press('kind','k',kind);press('pri','p',pri);$('submit').textContent='Save';$('cancel').hidden=false;showErr('');$('form').scrollIntoView({behavior:'smooth',block:'center'});$('title').focus({preventScroll:true})};
@@ -435,9 +441,10 @@ const left=it=>{
   if(n===0)return `<div class="left soon"><span class="num">Today</span></div>`;
   return `<div class="left${n===1?' soon':''}"><span class="num">${n}</span><span>${n===1?'day left':'days left'}</span></div>`;
 };
+const steps=it=>`<div class="steps" role="group" aria-label="Progress">${[25,50,75,100].map(v=>`<button type="button" class="stp${it.progress>=v?' on':''}" data-act="prog" data-v="${v}" aria-pressed="${it.progress>=v}" aria-label="${v}% done"></button>`).join('')}<span>${it.progress}%</span></div>`;
 const li=it=>`<li class="item ${it.pri}${it.done?' done':''}" data-id="${esc(it.id)}">
   <button class="chk" type="button" data-act="done" aria-label="${it.done?'Mark not done':'Mark done'}: ${esc(it.title)}">${CHECK}</button>
-  <div><div class="nm"><span class="dot"></span>${esc(it.title)}</div><div class="meta"><span class="p">${PRI[it.pri]}</span>${it.subject?` · ${esc(it.subject)}`:''} · ${esc(nice(it.due))}</div></div>
+  <div><div class="nm"><span class="dot"></span>${esc(it.title)}</div><div class="meta"><span class="p">${PRI[it.pri]}</span>${it.subject?` · ${esc(it.subject)}`:''} · ${esc(nice(it.due))}</div>${it.done?'':steps(it)}</div>
   <div class="right"><div class="acts"><button class="ic" type="button" data-act="edit" aria-label="Edit">${PEN}</button><button class="ic" type="button" data-act="del" aria-label="Delete">${BIN}</button></div>${left(it)}</div>
 </li>`;
 const sortOpen=(a,b)=>(a.due<b.due?-1:a.due>b.due?1:0)||RANK[a.pri]-RANK[b.pri]||a.created-b.created;
@@ -460,6 +467,7 @@ document.querySelector('.lists').addEventListener('click',e=>{
   const it=items.find(x=>x.id===b.closest('.item').dataset.id);if(!it)return;
   if(b.dataset.act==='edit')startEdit(it);
   if(b.dataset.act==='done')store.put({...it,done:!it.done});
+  if(b.dataset.act==='prog'){const v=+b.dataset.v;store.put({...it,progress:it.progress===v?v-25:v})}
   if(b.dataset.act==='del'){const copy={...it};if(editing===it.id)resetForm();store.del(it.id);toast(`Deleted “${it.title.slice(0,40)}”`,()=>store.put(copy))}
 });
 
