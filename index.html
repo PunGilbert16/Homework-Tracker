@@ -33,12 +33,19 @@ h1{font-size:30px}
 #fmt{font-size:12px;color:var(--soft);margin-top:6px;display:block;margin-left:auto;padding:4px 0}
 @media(max-width:560px){.clock{text-align:left}#fmt{margin-left:0}}
 
-/* semesters */
-.sem{display:flex;flex-wrap:wrap;gap:10px 40px;align-items:baseline;padding-block:18px;border-bottom:1px solid var(--line)}
-.sem div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.sem b{font-family:Lexend,sans-serif;font-weight:500;color:var(--green);font-size:20px}
-.sem .link{margin-left:auto}
+/* progress */
+.prog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 32px;padding-top:24px}
+.mt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--soft)}
+.mt b{font-family:Lexend,sans-serif;font-weight:500;font-size:15px;color:var(--ink);white-space:nowrap}
+.bar{height:6px;border-radius:99px;background:#edf1ee;margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--green);border-radius:inherit;transition:width .5s}
+.sub{font-size:12px;color:var(--soft);margin-top:6px}
+.sub .late{color:var(--hi)}
+.semedit{display:flex;justify-content:flex-end;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .semform{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding-block:16px;border-bottom:1px solid var(--line)}
+.semform .err{width:100%;margin:0}
+@media(max-width:860px){.prog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.prog{grid-template-columns:minmax(0,1fr)}}
 
 /* fields */
 .f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--soft);font-weight:500}
@@ -102,6 +109,8 @@ footer .link{margin-left:auto;font-size:13px}
 .setup{position:fixed;inset:0;background:rgba(255,255,255,.96);display:grid;place-items:center;padding:20px;z-index:9}
 .setup .panel{max-width:440px;width:100%;background:#fff;box-shadow:0 20px 60px -30px rgba(0,0,0,.35);margin:0}
 .setup p{margin:6px 0 14px;color:var(--soft)}
+.setup .new{background:var(--tint);border-radius:10px;padding:12px 14px;margin:12px 0 14px;font-size:14px}
+.setup .new b{font-weight:600}
 .or{margin:18px 0 8px;font-size:12px;color:var(--soft)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:var(--ink);color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;transition:transform .2s,visibility .2s;visibility:hidden;z-index:10;font-size:14px;max-width:calc(100vw - 24px)}
 .toast.show{transform:translate(-50%,0);visibility:visible}
@@ -116,16 +125,21 @@ footer .link{margin-left:auto;font-size:13px}
   <div><div class="clock" id="time">--:--<span class="s">:--</span></div><button id="fmt" type="button">24-hour</button></div>
 </header>
 
-<section class="sem" aria-label="Semesters">
-  <div><span class="muted">Semester 1 ends</span><span id="s1d">—</span><b id="s1n"></b></div>
-  <div><span class="muted">Semester 2 ends</span><span id="s2d">—</span><b id="s2n"></b></div>
-  <button class="link" type="button" id="semopen">Edit</button>
+<section class="prog" aria-label="Progress">
+  <div class="meter" id="mHw"><div class="mt"><span>Homework this week</span><b></b></div><div class="bar" role="progressbar" aria-label="Homework this week" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="sub"></div></div>
+  <div class="meter" id="mTs"><div class="mt"><span>Tests this week</span><b></b></div><div class="bar" role="progressbar" aria-label="Tests this week" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="sub"></div></div>
+  <div class="meter" id="mS1"><div class="mt"><span>Semester 1</span><b></b></div><div class="bar" role="progressbar" aria-label="Semester 1" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="sub"></div></div>
+  <div class="meter" id="mS2"><div class="mt"><span>Semester 2</span><b></b></div><div class="bar" role="progressbar" aria-label="Semester 2" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="sub"></div></div>
 </section>
+<div class="semedit"><button class="link" type="button" id="semopen">Edit semester dates</button></div>
 <form class="semform" id="semform" hidden>
+  <label class="f">Semester 1 first day<input type="date" id="s1st"></label>
   <label class="f">Semester 1 last day<input type="date" id="s1in"></label>
+  <label class="f">Semester 2 first day<input type="date" id="s2st"></label>
   <label class="f">Semester 2 last day<input type="date" id="s2in"></label>
   <button class="btn" type="submit">Save</button>
   <button class="btn ghost" type="button" id="semcancel">Cancel</button>
+  <div class="err" id="semErr"></div>
 </form>
 
 <form class="add" id="form" novalidate>
@@ -165,7 +179,13 @@ footer .link{margin-left:auto;font-size:13px}
   <div id="setOn" hidden>
     <div class="muted">Your sync code. Enter it on any other computer, phone or browser to see the same list.</div>
     <div class="code" id="codeShow"></div>
-    <div class="row"><button class="btn ghost" type="button" id="copy">Copy code</button><button class="btn ghost" type="button" id="leave">Use a different code</button></div>
+    <div class="row"><button class="btn ghost" type="button" id="copy">Copy code</button><button class="btn ghost" type="button" id="chg">Change code</button><button class="btn ghost" type="button" id="leave">Switch to another list</button></div>
+    <form class="row" id="chgForm" hidden style="margin-top:16px">
+      <input type="text" id="chgIn" placeholder="New code, at least 8 characters" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn" type="submit">Save new code</button><button class="btn ghost" type="button" id="chgCancel">Cancel</button>
+    </form>
+    <div class="muted" id="chgNote" hidden style="font-size:13px;margin-top:8px">Your homework moves to the new code. Your other devices will need the new code too. Pick something hard to guess, since anyone with the code can see your list.</div>
+    <div class="err" id="chgErr"></div>
   </div>
   <div id="setOff" hidden></div>
 </section>
@@ -174,11 +194,11 @@ footer .link{margin-left:auto;font-size:13px}
 
 <div class="setup" id="setup" hidden>
   <div class="panel">
-    <h2>Sync your homework</h2>
-    <p>Start a new list, or type the sync code from another device to see the same list here.</p>
-    <button class="btn" type="button" id="create" style="width:100%">Start a new list</button>
-    <div class="or">Already have a code?</div>
-    <form class="row" id="join"><input type="text" id="joinIn" placeholder="xxxx-xxxx-xxxx-xxxx" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost" type="submit">Join</button></form>
+    <h2>Welcome</h2>
+    <div class="new"><b>New here?</b> Just click <b>Create a new list</b>. You'll get a sync code to use on your other devices.</div>
+    <button class="btn" type="button" id="create" style="width:100%">Create a new list</button>
+    <div class="or">Already have a list on another device? Type its sync code here.</div>
+    <form class="row" id="join"><input type="text" id="joinIn" placeholder="Your sync code" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost" type="submit">Join</button></form>
     <div class="err" id="joinErr"></div>
     <div class="or"><button class="link" type="button" id="skip">Skip, only use this computer</button></div>
   </div>
@@ -206,13 +226,22 @@ const parse=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Dat
 const daysUntil=s=>{const d=parse(s);if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)};
 const nice=s=>{const d=parse(s);return d?d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:d.getFullYear()!==new Date().getFullYear()?'numeric':undefined}):''};
 const PRI={high:'Important',med:'Medium',low:'Low'},RANK={high:0,med:1,low:2};
-const CODE_RE=/^[a-z0-9]{4}(-[a-z0-9]{4}){3}$/;
 const ALPHA='abcdefghjkmnpqrstuvwxyz23456789';
 const newCode=()=>{const r=crypto.getRandomValues(new Uint32Array(16));let s='';r.forEach((n,i)=>{s+=ALPHA[n%ALPHA.length];if(i%4===3&&i<15)s+='-'});return s};
-const normCode=v=>{const c=v.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16);return c.match(/.{1,4}/g)?.join('-')||''};
+/* a code is what you type; its key is where the list is stored */
+const tidy=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,'');
+const validCode=v=>{const c=tidy(v);return c.length>=8&&c.length<=60};
+const keyFor=async v=>{
+  const c=tidy(v),bare=c.replace(/-/g,'');
+  if(/^[a-z0-9]{16}$/.test(bare))return bare.match(/.{4}/g).join('-');
+  const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('hw:'+c));
+  return 'c-'+[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
+};
 const clean=(id,d)=>({id,kind:d.kind==='test'?'test':'hw',title:String(d.title||'').slice(0,140),subject:String(d.subject||'').slice(0,40),due:/^\d{4}-\d{2}-\d{2}$/.test(d.due)?d.due:'',pri:RANK[d.pri]!=null?d.pri:'med',done:!!d.done,created:+d.created||0});
 
-let items=[],cfg={s1:'',s2:''},h24=LS.get('hw.h24',false),kind='hw',pri='med',editing=null,lastDay='';
+const DATE=/^\d{4}-\d{2}-\d{2}$/,CFG_KEYS=['s1start','s1','s2start','s2'];
+const normCfg=d=>Object.fromEntries(CFG_KEYS.map(k=>[k,DATE.test(d?.[k])?d[k]:'']));
+let items=[],cfg=normCfg({}),h24=LS.get('hw.h24',false),kind='hw',pri='med',editing=null,lastDay='';
 
 /* ---------- clock ---------- */
 const tick=()=>{
@@ -227,33 +256,34 @@ $('fmt').onclick=()=>{h24=!h24;LS.set('hw.h24',h24);setFmt()};
 
 /* ---------- storage ---------- */
 const setSt=(cls,txt)=>{$('st').className='st '+cls;$('st').lastElementChild.textContent=txt};
-const fb={ready:false,api:null,db:null,code:null,unsubs:[]};
+const fb={ready:false,api:null,db:null,code:null,key:null,unsubs:[]};
 const configured=FIREBASE_CONFIG.apiKey&&!FIREBASE_CONFIG.apiKey.startsWith('PASTE');
 
 const local={
-  load(){items=LS.get('hw.items',[]).map(x=>clean(x.id,x));cfg=LS.get('hw.cfg',{s1:'',s2:''});render()},
+  load(){items=LS.get('hw.items',[]).map(x=>clean(x.id,x));cfg=normCfg(LS.get('hw.cfg',{}));render()},
   saveAll(){LS.set('hw.items',items);LS.set('hw.cfg',cfg)}
 };
 const store={
-  put(it){if(fb.code){const{doc,setDoc}=fb.api;setDoc(doc(fb.db,'trackers',fb.code,'items',it.id),it).catch(err)}else{const i=items.findIndex(x=>x.id===it.id);i<0?items.push(it):items[i]=it;local.saveAll();render()}},
-  del(id){if(fb.code){const{doc,deleteDoc}=fb.api;deleteDoc(doc(fb.db,'trackers',fb.code,'items',id)).catch(err)}else{items=items.filter(x=>x.id!==id);local.saveAll();render()}},
-  putCfg(c){if(fb.code){const{doc,setDoc}=fb.api;setDoc(doc(fb.db,'trackers',fb.code),c,{merge:true}).catch(err)}else{cfg=c;local.saveAll();render()}}
+  put(it){if(fb.code){const{doc,setDoc}=fb.api;setDoc(doc(fb.db,'trackers',fb.key,'items',it.id),it).catch(err)}else{const i=items.findIndex(x=>x.id===it.id);i<0?items.push(it):items[i]=it;local.saveAll();render()}},
+  del(id){if(fb.code){const{doc,deleteDoc}=fb.api;deleteDoc(doc(fb.db,'trackers',fb.key,'items',id)).catch(err)}else{items=items.filter(x=>x.id!==id);local.saveAll();render()}},
+  putCfg(c){if(fb.code){const{doc,setDoc}=fb.api;setDoc(doc(fb.db,'trackers',fb.key),c,{merge:true}).catch(err)}else{cfg=c;local.saveAll();render()}}
 };
 const err=e=>{console.error(e);setSt('warn',e?.code==='permission-denied'?'Sync blocked — check the database rules':'Couldn’t save — check your internet')};
 
-const connect=code=>{
-  fb.unsubs.forEach(u=>u());fb.unsubs=[];fb.code=code;LS.set('hw.code',code);
+const connect=async code=>{
+  const key=await keyFor(code);
+  fb.unsubs.forEach(u=>u());fb.unsubs=[];fb.code=tidy(code);fb.key=key;LS.set('hw.code',fb.code);
   const{collection,doc,onSnapshot}=fb.api;
   setSt('','Syncing…');
-  fb.unsubs.push(onSnapshot(collection(fb.db,'trackers',code,'items'),{includeMetadataChanges:true},snap=>{
+  fb.unsubs.push(onSnapshot(collection(fb.db,'trackers',key,'items'),{includeMetadataChanges:true},snap=>{
     items=snap.docs.map(d=>clean(d.id,d.data()));
     snap.metadata.fromCache?setSt('warn','Offline — changes will sync when you reconnect'):setSt('ok','Synced');
     render();
   },err));
-  fb.unsubs.push(onSnapshot(doc(fb.db,'trackers',code),s=>{const d=s.data()||{};cfg={s1:/^\d{4}-\d{2}-\d{2}$/.test(d.s1)?d.s1:'',s2:/^\d{4}-\d{2}-\d{2}$/.test(d.s2)?d.s2:''};render()},err));
+  fb.unsubs.push(onSnapshot(doc(fb.db,'trackers',key),s=>{cfg=normCfg(s.data()||{});render()},err));
   showSettings();
 };
-const goLocal=msg=>{fb.unsubs.forEach(u=>u());fb.unsubs=[];fb.code=null;local.load();setSt('warn',msg);showSettings()};
+const goLocal=msg=>{fb.unsubs.forEach(u=>u());fb.unsubs=[];fb.code=null;fb.key=null;local.load();setSt('warn',msg);showSettings()};
 
 async function initFirebase(){
   if(!configured){goLocal('Saved on this computer only — sync isn’t set up yet');return}
@@ -265,23 +295,55 @@ async function initFirebase(){
     fb.api=f;fb.ready=true;
   }catch(e){console.error(e);goLocal('Couldn’t load sync — saved on this computer only');return}
   const code=LS.get('hw.code',null),skipped=LS.get('hw.skip',false);
-  const fromUrl=normCode(new URLSearchParams(location.search).get('code')||'');
-  if(CODE_RE.test(fromUrl)){history.replaceState(null,'',location.pathname);connect(fromUrl)}
-  else if(code&&CODE_RE.test(code))connect(code);
+  const fromUrl=new URLSearchParams(location.search).get('code')||'';
+  if(validCode(fromUrl)){history.replaceState(null,'',location.pathname);connect(fromUrl)}
+  else if(code&&validCode(code))connect(code);
   else{goLocal('Saved on this computer only');if(!skipped)$('setup').hidden=false}
 }
 
 /* ---------- setup / settings ---------- */
-$('create').onclick=()=>{
-  const code=newCode(),old=LS.get('hw.items',[]),oldCfg=LS.get('hw.cfg',{s1:'',s2:''});
-  connect(code);
+$('create').onclick=async()=>{
+  const code=newCode(),old=LS.get('hw.items',[]),oldCfg=normCfg(LS.get('hw.cfg',{}));
+  await connect(code);
   const{doc,setDoc}=fb.api;
-  setDoc(doc(fb.db,'trackers',code),{s1:oldCfg.s1||'',s2:oldCfg.s2||'',created:Date.now()},{merge:true}).catch(err);
+  setDoc(doc(fb.db,'trackers',fb.key),{...oldCfg,created:Date.now()},{merge:true}).catch(err);
   old.forEach(x=>store.put(clean(x.id,x)));
   $('setup').hidden=true;$('settings').hidden=false;$('settings').scrollIntoView({behavior:'smooth'});
 };
-$('joinIn').oninput=e=>{e.target.value=normCode(e.target.value);$('joinErr').textContent=''};
-$('join').onsubmit=e=>{e.preventDefault();const c=normCode($('joinIn').value);if(!CODE_RE.test(c)){$('joinErr').textContent='A code looks like abcd-ef23-ghjk-4567.';return}connect(c);$('setup').hidden=true};
+let joinSure='';
+$('joinIn').oninput=()=>{$('joinErr').textContent='';joinSure=''};
+$('join').onsubmit=async e=>{
+  e.preventDefault();const c=tidy($('joinIn').value);
+  if(!validCode(c)){$('joinErr').textContent='Codes are at least 8 characters.';return}
+  if(joinSure!==c){
+    try{const{getDocs,collection,query,limit}=fb.api;const s=await getDocs(query(collection(fb.db,'trackers',await keyFor(c),'items'),limit(1)));
+      if(s.empty){joinSure=c;$('joinErr').textContent='No list found with that code. Check the spelling, or tap Join again to start an empty list with it.';return}}catch(x){}
+  }
+  joinSure='';await connect(c);$('setup').hidden=true;
+};
+/* change code: copy the list to the new code, then remove it from the old one */
+$('chg').onclick=()=>{$('chgForm').hidden=false;$('chgNote').hidden=false;$('chgErr').textContent='';$('chgIn').value='';$('chgIn').focus()};
+$('chgCancel').onclick=()=>{$('chgForm').hidden=true;$('chgNote').hidden=true;$('chgErr').textContent=''};
+$('chgForm').onsubmit=async e=>{
+  e.preventDefault();const c=tidy($('chgIn').value),E=$('chgErr'),btn=$('chgForm').querySelector('.btn');
+  if(!validCode(c)){E.textContent='Use at least 8 characters.';return}
+  const{doc,setDoc,deleteDoc,getDocs,collection,query,limit}=fb.api,newKey=await keyFor(c),oldKey=fb.key;
+  if(newKey===oldKey){E.textContent='That’s already your code.';return}
+  btn.disabled=true;E.textContent='';
+  try{
+    const taken=await getDocs(query(collection(fb.db,'trackers',newKey,'items'),limit(1)));
+    if(!taken.empty)throw new Error('taken');
+    const moving=items.slice(),c0={...cfg};
+    await setDoc(doc(fb.db,'trackers',newKey),{...c0,created:Date.now()},{merge:true});
+    await Promise.all(moving.map(it=>setDoc(doc(fb.db,'trackers',newKey,'items',it.id),it)));
+    await connect(c);
+    moving.forEach(it=>deleteDoc(doc(fb.db,'trackers',oldKey,'items',it.id)).catch(()=>{}));
+    deleteDoc(doc(fb.db,'trackers',oldKey)).catch(()=>{});
+    $('chgForm').hidden=true;$('chgNote').hidden=true;
+    toast('Code changed. Use the new code on your other devices.');
+  }catch(x){E.textContent=x.message==='taken'?'Another list already uses that code. Pick a different one.':'Couldn’t change the code. Check your internet and try again.'}
+  btn.disabled=false;
+};
 $('skip').onclick=()=>{LS.set('hw.skip',true);$('setup').hidden=true};
 $('setbtn').onclick=()=>{$('settings').hidden=!$('settings').hidden;if(!$('settings').hidden)$('settings').scrollIntoView({behavior:'smooth'})};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(fb.code);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Select the code above'}setTimeout(()=>$('copy').textContent='Copy code',1800)};
@@ -297,15 +359,47 @@ function showSettings(){
   }
 }
 
-/* ---------- semesters ---------- */
-const sem=(key,dEl,nEl)=>{
-  const v=cfg[key],n=daysUntil(v);
-  $(dEl).textContent=v?nice(v):'Not set';
-  $(nEl).textContent=!v?'':n>1?`${n} days`:n===1?'1 day':n===0?'Today':'Done';
+/* ---------- progress ---------- */
+const meter=(id,value,pct,sub)=>{
+  const m=$(id),p=Math.max(0,Math.min(100,Math.round(pct)));
+  m.querySelector('b').textContent=value;
+  m.querySelector('.bar i').style.width=p+'%';
+  m.querySelector('.bar').setAttribute('aria-valuenow',p);
+  m.querySelector('.sub').innerHTML=sub;
 };
-$('semopen').onclick=()=>{$('s1in').value=cfg.s1;$('s2in').value=cfg.s2;$('semform').hidden=false;$('s1in').focus()};
+const weekMeter=(id,k)=>{
+  const t=new Date();t.setHours(0,0,0,0);
+  const mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));
+  const sun=new Date(mon);sun.setDate(mon.getDate()+6);
+  const a=ymd(mon),z=ymd(sun),mine=items.filter(x=>x.kind===k);
+  const wk=mine.filter(x=>x.due>=a&&x.due<=z),done=wk.filter(x=>x.done).length;
+  const late=mine.filter(x=>!x.done&&daysUntil(x.due)<0).length;
+  const lateTxt=late?` · <span class="late">${late} overdue</span>`:'';
+  if(!wk.length)return meter(id,'—',0,'Nothing due this week'+lateTxt);
+  const left=wk.length-done;
+  meter(id,`${done} of ${wk.length}`,done/wk.length*100,(left?`${left} left`:'All done')+lateTxt);
+};
+const semMeter=(id,stK,endK)=>{
+  const st=parse(cfg[stK]),en=parse(cfg[endK]),n=daysUntil(cfg[endK]);
+  if(!en)return meter(id,'Not set',0,'Tap “Edit semester dates”');
+  const left=n>1?`${n} days left`:n===1?'1 day left':n===0?'Last day':'Finished';
+  if(n<0)return meter(id,left,100,`Ended ${esc(nice(cfg[endK]))}`);
+  if(!st||st>=en)return meter(id,left,0,`Ends ${esc(nice(cfg[endK]))} · add the first day to see progress`);
+  const t=new Date();t.setHours(0,0,0,0);
+  if(t<st)return meter(id,'Not started',0,`Starts ${esc(nice(cfg[stK]))}`);
+  const pct=(t-st)/(en-st)*100;
+  meter(id,left,pct,`${Math.round(pct)}% through · ends ${esc(nice(cfg[endK]))}`);
+};
+const FIELDS={s1start:'s1st',s1:'s1in',s2start:'s2st',s2:'s2in'};
+$('semopen').onclick=()=>{for(const k in FIELDS)$(FIELDS[k]).value=cfg[k];$('semErr').textContent='';$('semform').hidden=false;$('s1st').focus()};
 $('semcancel').onclick=()=>{$('semform').hidden=true};
-$('semform').onsubmit=e=>{e.preventDefault();const c={s1:$('s1in').value,s2:$('s2in').value};if(c.s1!==cfg.s1||c.s2!==cfg.s2)store.putCfg(c);$('semform').hidden=true};
+$('semform').onsubmit=e=>{
+  e.preventDefault();
+  const c={};for(const k in FIELDS)c[k]=$(FIELDS[k]).value;
+  if((c.s1start&&c.s1&&c.s1start>=c.s1)||(c.s2start&&c.s2&&c.s2start>=c.s2)){$('semErr').textContent='Each semester’s first day has to be before its last day.';return}
+  if(CFG_KEYS.some(k=>c[k]!==cfg[k]))store.putCfg(c);
+  $('semform').hidden=true;
+};
 
 /* ---------- add / edit ---------- */
 const press=(g,a,v)=>{for(const b of $(g).querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset[a]===v)};
@@ -327,7 +421,7 @@ const startEdit=it=>{editing=it.id;$('title').value=it.title;$('subject').value=
 
 /* ---------- toast ---------- */
 let undoFn=null,tt;
-const toast=(msg,fn)=>{$('tmsg').textContent=msg;undoFn=fn;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>{$('toast').classList.remove('show');undoFn=null},6000)};
+const toast=(msg,fn)=>{$('tmsg').textContent=msg;undoFn=fn;$('undo').hidden=!fn;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>{$('toast').classList.remove('show');undoFn=null},6000)};
 $('undo').onclick=()=>{const f=undoFn;undoFn=null;$('toast').classList.remove('show');f&&f()};
 
 /* ---------- lists ---------- */
@@ -355,7 +449,7 @@ const fill=(k,ul,cnt,det,word)=>{
 };
 function render(){
   $('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  sem('s1','s1d','s1n');sem('s2','s2d','s2n');
+  weekMeter('mHw','hw');weekMeter('mTs','test');semMeter('mS1','s1start','s1');semMeter('mS2','s2start','s2');
   fill('hw','hwl','hwc','hwd','homework');fill('test','tsl','tsc','tsd','tests');
   $('subjects').innerHTML=[...new Set(items.map(x=>x.subject).filter(Boolean))].sort().map(s=>`<option value="${esc(s)}">`).join('');
 }
