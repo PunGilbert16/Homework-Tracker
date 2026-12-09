@@ -51,8 +51,36 @@ input[type=text],input[type=date]{height:42px;border:1px solid var(--line);borde
 input:focus{border-color:var(--green);outline:none}
 
 /* add form */
-.add{padding-block:24px;border-bottom:1px solid var(--line)}
-.addrow{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.addwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;align-items:start;padding-block:24px;border-bottom:1px solid var(--line)}
+@media(max-width:900px){.addwrap{grid-template-columns:minmax(0,1fr);gap:28px}.cal{max-width:380px}}
+/* calendar */
+.caltog{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:40px;font-family:Lexend,sans-serif;font-weight:500;font-size:16px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.caltog svg{width:18px;height:18px;color:var(--soft);transition:transform .2s}
+.caltog:hover svg{color:var(--ink)}
+.cal.closed .caltog svg{transform:rotate(180deg)}
+.cal.closed #calBody{display:none}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ch h2{font-size:15px}
+.nav{display:flex;align-items:center;gap:2px}
+.nav button{width:32px;height:32px;border-radius:8px;color:var(--soft);display:grid;place-items:center}
+.nav button:hover{background:var(--tint);color:var(--ink)}
+.nav button svg{width:16px;height:16px}
+.nav .link{width:auto;padding:0 8px;font-size:13px;color:var(--green)}
+.wk,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.wk span{font-size:11px;color:var(--soft);padding:4px 0}
+.days button{height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:9px;font-size:13px;font-variant-numeric:tabular-nums}
+.days button:hover{background:var(--tint)}
+.days button>span{width:27px;height:27px;display:grid;place-items:center;border-radius:50%}
+.days .semend>span{color:var(--green);font-weight:700}
+.days .today>span{background:var(--green);color:#fff;font-weight:600}
+.days .sel>span{box-shadow:0 0 0 1.5px var(--green)}
+.days .today.sel>span{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--green)}
+.days i{display:flex;gap:2px;height:5px}
+.days i b{width:5px;height:5px;border-radius:50%;background:var(--c)}
+.calinfo{font-size:13px;margin-top:10px;min-height:20px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.ci{display:inline-flex;align-items:center;gap:5px}
+.ci b{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.addrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(160px,1fr);gap:10px}
 .opts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:14px}
 .seg{display:inline-flex;gap:2px;border:1px solid var(--line);border-radius:10px;padding:3px}
 .seg button{height:34px;padding:0 12px;border-radius:7px;color:var(--soft);font-weight:500;display:inline-flex;align-items:center;gap:7px}
@@ -144,6 +172,7 @@ footer .link{margin-left:auto;font-size:13px}
   <div class="err" id="semErr"></div>
 </form>
 
+<div class="addwrap" id="addwrap">
 <form class="add" id="form" novalidate>
   <div class="addrow">
     <label class="f t">Homework or test<input type="text" id="title" maxlength="140" placeholder="e.g. Math worksheet p. 42" autocomplete="off"></label>
@@ -165,6 +194,17 @@ footer .link{margin-left:auto;font-size:13px}
   </div>
   <div class="err" id="err" role="alert"></div>
 </form>
+
+<aside class="cal" id="cal" aria-label="Calendar">
+  <button type="button" class="caltog" id="calToggle" aria-controls="calBody" aria-expanded="true"><span>Calendar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+  <div id="calBody">
+  <div class="ch"><h2 id="calTitle"></h2><div class="nav"><button type="button" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="link" id="calToday">Today</button><button type="button" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
+  <div class="wk" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+  <div class="days" id="calGrid"></div>
+  <div class="calinfo" id="calInfo"></div>
+  </div>
+</aside>
+</div>
 
 <main class="lists">
   <section class="col"><h2>Homework <small id="hwc"></small></h2><ul id="hwl"></ul><details id="hwd" hidden><summary></summary><ul></ul><button class="link" type="button" data-clear="hw">Clear finished</button></details></section>
@@ -391,12 +431,44 @@ $('semform').onsubmit=e=>{
   $('semform').hidden=true;
 };
 
+/* ---------- calendar ---------- */
+let calOn=LS.get('hw.cal',true);
+const setCal=()=>{$('cal').classList.toggle('closed',!calOn);$('calToggle').setAttribute('aria-expanded',calOn)};
+$('calToggle').onclick=()=>{calOn=!calOn;LS.set('hw.cal',calOn);setCal()};
+setCal();
+let calM=new Date(new Date().getFullYear(),new Date().getMonth(),1),calSel='';
+const longDay=k=>parse(k).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+function renderCal(){
+  const y=calM.getFullYear(),m=calM.getMonth(),lead=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+  const today=ymd(new Date()),due=$('due').value,by={};
+  for(const it of items)if(!it.done&&it.due)(by[it.due]||=[]).push(it);
+  for(const k in by)by[k].sort((a,b)=>RANK[a.pri]-RANK[b.pri]);
+  let h='<span></span>'.repeat(lead);
+  for(let d=1;d<=n;d++){
+    const k=ymd(new Date(y,m,d)),list=by[k]||[];
+    const cls=[k===today&&'today',k===due&&'sel',(k===cfg.s1||k===cfg.s2)&&'semend'].filter(Boolean).join(' ');
+    h+=`<button type="button" class="${cls}" data-day="${k}" aria-label="${esc(longDay(k)+(list.length?`, ${list.length} due`:''))}"><span>${d}</span><i>${list.slice(0,3).map(x=>`<b class="${x.pri}"></b>`).join('')}</i></button>`;
+  }
+  $('calGrid').innerHTML=h;
+  $('calTitle').textContent=calM.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const now=new Date();$('calToday').hidden=y===now.getFullYear()&&m===now.getMonth();
+  if(!calSel){$('calInfo').innerHTML='<span class="muted">Dots show what’s due. Tap a day to see it and set it as the due date.</span>';return}
+  const list=by[calSel]||[],sem=calSel===cfg.s1?'Last day of Semester 1':calSel===cfg.s2?'Last day of Semester 2':'';
+  $('calInfo').innerHTML=`<b style="font-weight:600">${esc(longDay(calSel))}</b>`+(sem?`<span style="color:var(--green)">${sem}</span>`:'')
+    +(list.length?list.map(x=>`<span class="ci ${x.pri}"><b></b>${esc(x.title)}</span>`).join(''):'<span class="muted">Nothing due</span>');
+}
+$('calGrid').onclick=e=>{const b=e.target.closest('[data-day]');if(!b)return;calSel=b.dataset.day;$('due').value=calSel;showErr('');renderCal()};
+$('calPrev').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);renderCal()};
+$('calNext').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);renderCal()};
+$('calToday').onclick=()=>{const d=new Date();calM=new Date(d.getFullYear(),d.getMonth(),1);renderCal()};
+$('due').addEventListener('input',()=>{const d=parse($('due').value);if(d){calSel=$('due').value;calM=new Date(d.getFullYear(),d.getMonth(),1)}renderCal()});
+
 /* ---------- add / edit ---------- */
 const press=(g,a,v)=>{for(const b of $(g).querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset[a]===v)};
 $('kind').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;press('kind','k',kind)}};
 $('pri').onclick=e=>{const b=e.target.closest('button');if(b){pri=b.dataset.p;press('pri','p',pri)}};
 const showErr=t=>{$('err').textContent=t};
-const resetForm=()=>{editing=null;$('title').value='';$('subject').value='';$('due').value='';$('submit').textContent='Add';$('cancel').hidden=true;showErr('')};
+const resetForm=()=>{editing=null;$('title').value='';$('subject').value='';$('due').value='';$('submit').textContent='Add';$('cancel').hidden=true;showErr('');renderCal()};
 $('cancel').onclick=resetForm;
 $('form').onsubmit=e=>{
   e.preventDefault();
@@ -407,7 +479,7 @@ $('form').onsubmit=e=>{
   store.put({id:base?base.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),kind,title,subject:$('subject').value.trim(),due,pri,done:base?base.done:false,progress:base?base.progress:0,created:base?base.created:Date.now()});
   resetForm();$('title').focus();
 };
-const startEdit=it=>{editing=it.id;$('title').value=it.title;$('subject').value=it.subject;$('due').value=it.due;kind=it.kind;pri=it.pri;press('kind','k',kind);press('pri','p',pri);$('submit').textContent='Save';$('cancel').hidden=false;showErr('');$('form').scrollIntoView({behavior:'smooth',block:'center'});$('title').focus({preventScroll:true})};
+const startEdit=it=>{editing=it.id;$('title').value=it.title;$('subject').value=it.subject;$('due').value=it.due;kind=it.kind;pri=it.pri;press('kind','k',kind);press('pri','p',pri);$('submit').textContent='Save';$('cancel').hidden=false;showErr('');calSel=it.due;const d=parse(it.due);if(d)calM=new Date(d.getFullYear(),d.getMonth(),1);renderCal();$('form').scrollIntoView({behavior:'smooth',block:'center'});$('title').focus({preventScroll:true})};
 
 /* ---------- toast ---------- */
 let undoFn=null,tt;
@@ -441,6 +513,7 @@ const fill=(k,ul,cnt,det,word)=>{
 function render(){
   $('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   semMeter('mS1','s1start','s1');semMeter('mS2','s2start','s2');
+  renderCal();
   fill('hw','hwl','hwc','hwd','homework');fill('test','tsl','tsc','tsd','tests');
   $('subjects').innerHTML=[...new Set(items.map(x=>x.subject).filter(Boolean))].sort().map(s=>`<option value="${esc(s)}">`).join('');
 }
